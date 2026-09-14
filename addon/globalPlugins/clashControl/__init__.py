@@ -1,4 +1,3 @@
-import config
 import globalPluginHandler
 import queueHandler
 import ui
@@ -7,14 +6,9 @@ from scriptHandler import script
 
 from .clash.client import ClashClient
 from .clash.service import ClashService
+from .config import get_config
 from .deferred_operation_manager import DeferredOperationManager
 from .interface import add_settings, remove_settings
-
-config.conf.spec["clashControl"] = {
-    "clash_base_url": 'string(default="http://127.0.0.1:9090")',
-    "clash_secret": 'string(default="")',
-    "clash_modes": 'string(default="")',
-}
 
 
 def safe_message(*args, **kwargs):
@@ -53,7 +47,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.config = config.conf["clashControl"]
+        self.config = get_config()
         add_settings(self.on_save_config)
         self.initialize_service()
         self.operation_manager = DeferredOperationManager()

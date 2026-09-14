@@ -1,8 +1,8 @@
 import addonHandler
-import config
 import gui.guiHelper
 import wx
 
+from .config import get_config
 from .interface_helpers import ConfigBoundSettingsPanel, bind_with_config
 
 addonHandler.initTranslation()
@@ -10,9 +10,9 @@ addonHandler.initTranslation()
 
 class ClashControlSettingsPanel(ConfigBoundSettingsPanel):
     title = addonHandler.getCodeAddon().manifest["summary"]
+    config = get_config()
 
     def makeSettings(self, settings_sizer):
-        self.config = config.conf["clashControl"]
         sizer = gui.guiHelper.BoxSizerHelper(self, sizer=settings_sizer)
         clash_base_url_field = sizer.addLabeledControl(_("Clash server base url"), wx.TextCtrl)
         self.clash_base_url_field = bind_with_config(clash_base_url_field, "clash_base_url")
