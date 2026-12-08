@@ -6,7 +6,7 @@ from scriptHandler import script
 
 from .clash.client import ClashClient
 from .clash.service import ClashService
-from .config import get_config
+from .config import conf
 from .deferred_operation_manager import DeferredOperationManager
 from .interface import add_settings, remove_settings
 
@@ -32,22 +32,19 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             description=f"Select clash mode {number}",
             gesture=f"kb:nvda+alt+{number % 10}",
         )
-        def script_select_clash_mode(self, gesture, number=number):
+        def script_f(self, gesture, number=number):
             self.select_mode(number - 1)
 
-        _script_name = f"select_mode{number}"
-        locals()[f"script_{_script_name}"] = script_select_clash_mode
+        locals()[f"script_select_mode{number}"] = script_f
 
         @script(description=f"Cycle proxy group {number}")
-        def script_cycle_proxy_group(self, gesture, number=number):
+        def script_f(self, gesture, number=number):
             self.cycle_proxy_group(number - 1)
 
-        _script_name = f"cycle_proxy_group{number}"
-        locals()[f"script_{_script_name}"] = script_cycle_proxy_group
+        locals()[f"script_cycle_proxy_group{number}"] = script_f
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.config = get_config()
         add_settings(self.on_save_config)
         self.initialize_service()
         self.operation_manager = DeferredOperationManager()
@@ -64,12 +61,12 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
     def initialize_service(self):
         modes = None
-        if self.config["clash_modes"]:
-            modes = self.config["clash_modes"].split(",")
+        if conf["clash_modes"]:
+            modes = conf["clash_modes"].split(",")
         self.service = ClashService(
             client=ClashClient(
-                clash_base_url=self.config["clash_base_url"],
-                clash_secret=self.config["clash_secret"],
+                clash_base_url=conf["clash_base_url"],
+                clash_secret=conf["clash_secret"],
             ),
             modes=modes,
         )

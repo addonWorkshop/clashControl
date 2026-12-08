@@ -2,7 +2,7 @@ import addonHandler
 import gui.guiHelper
 import wx
 
-from .config import get_config
+from .config import conf
 from .interface_helpers import ConfigBoundSettingsPanel, bind_with_config
 
 addonHandler.initTranslation()
@@ -10,7 +10,7 @@ addonHandler.initTranslation()
 
 class ClashControlSettingsPanel(ConfigBoundSettingsPanel):
     title = addonHandler.getCodeAddon().manifest["summary"]
-    config = get_config()
+    config = conf
 
     def makeSettings(self, settings_sizer):
         sizer = gui.guiHelper.BoxSizerHelper(self, sizer=settings_sizer)
