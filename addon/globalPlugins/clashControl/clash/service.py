@@ -9,7 +9,8 @@ class ClashService:
         self.client = client
         self.data_fetched = False
         self.proxy_groups: list[ClashProxyGroup] = []
-        self.modes = None if modes is None else []
+        self._initial_modes = modes
+        self.modes = self._initial_modes
         self.current_mode_index = 0
 
     def fetch_data(self, ignore_cache=False):
@@ -22,7 +23,8 @@ class ClashService:
                 continue
             self.proxy_groups.append(ClashProxyGroup.from_api_object(proxy))
         configs = self.client.get_configs()
-        self.modes = self.modes if self.modes is not None else configs.get("mode-list", [])
+        self.modes = self._initial_modes if self._initial_modes is not None else configs.get("mode-list", [])
+        self.current_mode_index = 0
         with suppress(ValueError):
             self.current_mode_index = self.modes.index(configs["mode"])
         self.data_fetched = True
