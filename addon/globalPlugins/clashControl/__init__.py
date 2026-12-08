@@ -48,7 +48,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         add_settings(self.on_save_config)
         self.initialize_service()
         self.operation_manager = DeferredOperationManager()
-        self.current_mode_index = None
+        self.current_mode_index: int | None = None
         # Required to store temporary value when the user has
         # switched groups but the deferred switching has not yet occurred.
         self.current_proxy_indexes = None
@@ -92,6 +92,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         current_mode_index = self.current_mode_index
         if current_mode_index is None:
             current_mode_index = self.service.current_mode_index
+        if current_mode_index is None:
+            ui.message("Current mode unknown, unable to cycle modes")
+            return
         self.current_mode_index = (current_mode_index + 1) % len(self.service.modes)
         self.apply_mode_selection()
 
@@ -137,7 +140,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
     def script_sync(self, gesture):
         if not self._prepare_service(True):
             return
-        chunks = [f'Mode: "{self.service.mode}".']
+        self.current_mode_index = self.service.current_mode_index
+        mode = self.service.mode or "unknown"
+        chunks = [f'Mode: "{mode}".']
         for group in self.service.proxy_groups:
             chunks.append(f'Group "{group.name}": "{group.current_proxy_name}".')
         ui.message(" ".join(chunks))
