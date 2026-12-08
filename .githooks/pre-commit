@@ -1,0 +1,16 @@
+#!/bin/sh
+
+ruff=$(uv run which ruff) || exit 1
+
+"$ruff" check --fix --exit-non-zero-on-fix .
+check=$?
+"$ruff" format --exit-non-zero-on-format .
+format=$?
+
+if [ $check -ne 0 ] || [ $format -ne 0 ]; then
+    echo ""
+    echo "ruff changed files or found errors: review, stage and commit again."
+    exit 1
+fi
+
+exit 0
